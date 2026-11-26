@@ -14,10 +14,14 @@ Portable codebase governance, formatting, and invariant-preserving refactoring f
 
 ## Quick start
 
-1. **Clone once to a machine-local directory**:
+1. **Clone once to a machine-local directory** (HTTPS or SSH):
 
 ```sh
-git clone <repo-url> "$HOME/.local/share/better-codebase"
+# HTTPS
+git clone https://github.com/StarryPurple/better-codebase.git "$HOME/.local/share/better-codebase"
+
+# or SSH
+git clone git@github.com:StarryPurple/better-codebase.git "$HOME/.local/share/better-codebase"
 ```
 
 2. **Link the four skills globally**, then open a new agent session:
