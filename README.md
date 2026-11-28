@@ -2,6 +2,11 @@
 
 Portable codebase governance, formatting, and invariant-preserving refactoring for AI-assisted repositories: four cross-agent skills, a language-agnostic quality model, and a dogfooded Bash reference baseline.
 
+## When to use / When to skip
+
+- **Use when**: the repository maintains evolving executable code and needs consistent formatting, linting/typechecking, structural boundaries, or staged brownfield refactoring.
+- **Skip when**: the repository is pure docs/specs/knowledge, a throwaway experiment script, or already runs a healthy native formatter/linter/CI harness with no structural debt.
+
 ## What this repo ships
 
 - **`skills/`**: Four portable Agent Skills (`.agents/skills/` standard) split by engineering risk:
@@ -27,11 +32,8 @@ git clone git@github.com:StarryPurple/better-codebase.git "$HOME/.local/share/be
 2. **Link the four skills globally**, then open a new agent session:
 
 ```sh
-KIT="$HOME/.local/share/better-codebase"
-mkdir -p "$HOME/.agents/skills"
-for s in codebase-init codebase-refactor codebase-review codebase-gc; do
-  ln -sfn "$KIT/skills/$s" "$HOME/.agents/skills/$s"
-done
+"$HOME/.local/share/better-codebase/install.sh"
+# Options: --mode dev (link current checkout), --claude, --codex, --uninstall
 ```
 
 3. **Use inside a target repository**:

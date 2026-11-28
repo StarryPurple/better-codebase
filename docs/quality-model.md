@@ -20,17 +20,24 @@ A good codebase is **legible, modular, and self-defending**: a human or AI agent
 Enable checks proportional to repository maturity (lean in Inception/Greenfield; ratcheted in Brownfield so legacy debt never blocks day-1 adoption):
 
 1. **Reproducibility & supply chain**: pin runtimes and tool versions (`mise.toml`, lockfiles, toolchain manifests); ban unused dependencies; expose one deterministic check command for local and CI parity.
-2. **Secret & artifact hygiene**: run secret scanning (`gitleaks` or equivalent) in hooks/CI; ignore `.env*`, build outputs, and `.agents/scratch/`; load secrets/config through one owning module rather than scattered env reads.
+2. **Secret & artifact hygiene**: run secret scanning (`gitleaks` or equivalent) in hooks/CI (exempting only exact checksum manifests such as `manifest.sha256`, never entire archive directories); ignore `.env`, `.env.*` (preserving intentional `!.env*.example` templates, verified via `git check-ignore`), build outputs, and `.agents/scratch/`; load secrets/config through one owning module rather than scattered env reads.
 3. **Error & edge-contract discipline**: ban silent error swallowing (empty `catch`, bare `except: pass`, ignored error returns) unless annotated with an explicit reason; parse and validate untrusted inputs once at system edges; ban stray debug prints in production code.
 4. **Anti-cheat suppression ratchet**: require an inline reason on every lint/type suppression (`# noqa`, `eslint-disable`, `@ts-ignore`, `#[allow(...)]`, `# shellcheck disable=`); track and ratchet total suppression counts downward.
 5. **Complexity & file-size guardrails**: enforce soft ceilings on cyclomatic/cognitive complexity and oversized files to keep modules legible for both humans and LLM context windows, with explicit opt-outs for lookup tables, state machines, or fixtures.
-6. **Diff, rename & exclusion hygiene**: exclude vendored, generated, and unowned submodule trees from formatters and linters; document regeneration commands for generated files; keep mechanical formatting (`.git-blame-ignore-revs`), `git mv` renames, and behavioral changes in separate commits.
+6. **Diff, rename & exclusion hygiene**: exclude vendored, generated, immutable archive/evidence directories, and unowned submodule trees from formatters, `.gitattributes` rewrites, and linters; document regeneration commands for generated files; keep mechanical formatting (`.git-blame-ignore-revs`), `git mv` renames, and behavioral changes in separate commits.
 
 ## Guides, sensors, and progressive disclosure
 
-Separate **post-edit enforcement** (sensors) from **pre-edit guidance** (progressive-disclosure docs and skills). A load-bearing rule often needs both a mechanical sensor for enforcement and a concise pre-edit pointer so agents make the right design choice before writing code.
+Separate **post-edit enforcement** (sensors) from **pre-edit guidance** (progressive-disclosure docs and skills). Prefer encoding constraints where they are hardest to bypass, with complementary layers reinforcing each other:
+
+1. **API, type, and schema design** (make invalid states hard to express)
+2. **Deterministic static sensors** (formatters, linters, typecheckers, boundary/AST checks)
+3. **Executable runtime verification** (behavior and integration tests producing concrete evidence)
+4. **Prose in `AGENTS.md` / docs** (last resort—do not patch recurring agent mistakes by endlessly bloating prose)
 
 - **Mechanical sensors (post-edit enforcement)**: formatters, linters, typecheckers, boundary checks, AST rules, and custom `verify-*` scripts. Every custom sensor must include the concrete fix instruction in its failure output so agents self-correct in one turn.
+- **Anti-pattern contagion**: AI agents copy nearby patterns in the repository. Once a replacement pattern is adopted in Core code, sweep or lint-ban deprecated instances (while preserving historical reproducibility artifacts) so legacy workarounds do not propagate.
+- **Core vs. Frontier (experimental) boundary**: draw rigor by **blast radius**, not folder labels alone. **Core** infrastructure (data pipelines, evaluation/metrics, shared libraries, config/env resolution—anything whose bugs silently corrupt results) receives full constraint rigor. **Frontier / experimental** code (ablations, prototypes, unvalidated hypotheses where findings may overturn theory or architecture) stays a low-friction sandbox enforcing safety, reproducibility metadata, and data-integrity floors only; any experimental change that touches shared Core pipelines still follows Core rules. Graduate Frontier code into Core only after meeting explicit acceptance criteria with a maintenance owner.
 - **Keep-or-cut ablation**: every custom sensor or standing rule must name the concrete failure mode it prevents; drop rules that produce noise without preventing real defects.
 - **Coverage-verified prose pruning**: after graduating a prose rule into a mechanical sensor, delete duplicated prose predicates only after verifying equivalent scope, exception handling, and enforcement through the normal check entry point. Keep a short pre-edit pointer wherever knowing the rule upfront prevents wasted implementation work.
 

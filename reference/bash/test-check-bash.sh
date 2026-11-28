@@ -50,7 +50,7 @@ f1="$(new_git_fixture valid)"
 cat >"$f1/ok.sh" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
-${SC_PREFIX}SC2034 -- intentionally exported for caller
+${SC_PREFIX}SC2034 # intentionally exported for caller
 EXAMPLE_VAR="ok"
 printf '%s\n' "\$EXAMPLE_VAR"
 EOF
@@ -130,7 +130,7 @@ assert_contains "unjustified suppression emits CB-SUP-01" "CB-SUP-01" "$out"
 cat >"$f6/bad-sup.sh" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
-${SC_PREFIX}SC2034 -- used by sourced caller
+${SC_PREFIX}SC2034 # used by sourced caller
 UNUSED="x"
 EOF
 out="$("$GATE" --root "$f6" --max-suppressions 0 2>&1)"

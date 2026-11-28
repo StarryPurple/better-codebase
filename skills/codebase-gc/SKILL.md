@@ -48,10 +48,11 @@ Follow [references/sensor-graduation.md](references/sensor-graduation.md):
 1. Review recent `codebase-review` candidate sensors, recurring PR comments, repeated agent mistakes, and repo-local `.agents/skills/*` / `**/AGENTS.md` files for:
    - stale file paths, outdated commands, or contradictions against native configs and `docs/architecture.md`;
    - repeatable, mechanically checkable rules still expressed only as prose.
-2. For each repeatable failure mode, implement the lightest native sensor in its ecosystem home (built-in linter rule → native boundary config → `ast-grep`/Semgrep rule → small repo-native `verify-*` script).
-3. Embed a **concrete one-line fix instruction** inside every custom diagnostic message.
-4. Wire the sensor into local hooks (respecting sequential format-before-check ordering) and CI, add at least one positive and one negative regression test, and verify the repo passes clean.
-5. **Coverage-verified prose pruning**: only after verifying that the graduated sensor covers the exact same scope, exception handling, and normal check entry points as the prose rule, delete the duplicated prose predicate from `AGENTS.md`, `docs/architecture.md`, or repo-local `.agents/skills/*`—retaining a concise pre-edit pointer wherever knowing the rule before editing prevents wasted implementation work.
+2. For each repeatable failure mode, push the fix as far down the constraint hierarchy as fits: API/type design (make invalid states unrepresentable) → built-in linter / native boundary config → `ast-grep`/Semgrep rule → small repo-native `verify-*` script or runtime test.
+3. **Anti-pattern contagion sweep**: when a replacement pattern is adopted in Core code, sweep or lint-ban remaining deprecated instances (preserving historical reproducibility artifacts) so AI agents stop copying legacy workarounds.
+4. Embed a **concrete one-line fix instruction** inside every custom diagnostic message.
+5. Wire the sensor into local hooks (respecting sequential format-before-check ordering) and CI, add at least one positive and one negative regression test, and verify the repo passes clean.
+6. **Coverage-verified prose pruning**: only after verifying that the graduated sensor covers the exact same scope, exception handling, and normal check entry points as the prose rule, delete the duplicated prose predicate from `AGENTS.md`, `docs/architecture.md`, or repo-local `.agents/skills/*`—retaining a concise pre-edit pointer wherever knowing the rule before editing prevents wasted implementation work.
 
 ### 5. Toolchain & language-set evolution
 

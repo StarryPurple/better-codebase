@@ -34,7 +34,10 @@ EOF
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --root)
-      [[ $# -ge 2 && -n "$2" ]] || { echo "CB-CLI-01 --root requires a directory argument. Fix: pass --root <dir>." >&2; exit 2; }
+      [[ $# -ge 2 && -n "$2" ]] || {
+        echo "CB-CLI-01 --root requires a directory argument. Fix: pass --root <dir>." >&2
+        exit 2
+      }
       ROOT="$2"
       shift 2
       ;;
@@ -55,11 +58,14 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --max-suppressions)
-      [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || { echo "CB-CLI-01 --max-suppressions requires a non-negative integer. Fix: pass --max-suppressions <N>." >&2; exit 2; }
+      [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || {
+        echo "CB-CLI-01 --max-suppressions requires a non-negative integer. Fix: pass --max-suppressions <N>." >&2
+        exit 2
+      }
       MAX_SUPPRESSIONS="$2"
       shift 2
       ;;
-    -h|--help)
+    -h | --help)
       usage
       exit 0
       ;;
@@ -121,7 +127,7 @@ fi
 is_excluded_path() {
   local rel="$1"
   case "$rel" in
-    vendor/*|*/vendor/*|third_party/*|*/third_party/*|node_modules/*|*/node_modules/*|.git/*|.agents/scratch/*|*/.agents/scratch/*)
+    vendor/* | */vendor/* | third_party/* | */third_party/* | node_modules/* | */node_modules/* | .git/* | .agents/scratch/* | */.agents/scratch/*)
       return 0
       ;;
   esac
@@ -151,7 +157,7 @@ if [[ "$IN_GIT" -eq 1 ]]; then
     while IFS= read -r rel; do
       [[ -n "$rel" ]] || continue
       case "$rel" in
-        *.sh|*.bash) ;;
+        *.sh | *.bash) ;;
         *) continue ;;
       esac
       is_excluded_path "$rel" && continue
@@ -221,10 +227,10 @@ check_file() {
 
   # CB-SH-02: Strict mode check for executable Bash scripts with a bash shebang
   local first_line=""
-  IFS= read -r first_line < "$abs" || true
+  IFS= read -r first_line <"$abs" || true
   if [[ "$first_line" =~ ^#!.*bash ]]; then
-    if ! grep -Eq '^[[:space:]]*set[[:space:]]+-(eu|euo[[:space:]]+pipefail|uo[[:space:]]+pipefail|e[[:space:]]+-u)' "$abs" \
-       && ! grep -Eq '#[[:space:]]*better-codebase:[[:space:]]*allow-no-strict[[:space:]]+--[[:space:]]+[^[:space:]]' "$abs"; then
+    if ! grep -Eq '^[[:space:]]*set[[:space:]]+-(eu|euo[[:space:]]+pipefail|uo[[:space:]]+pipefail|e[[:space:]]+-u)' "$abs" &&
+      ! grep -Eq '#[[:space:]]*better-codebase:[[:space:]]*allow-no-strict[[:space:]]+--[[:space:]]+[^[:space:]]' "$abs"; then
       fail_diag "CB-SH-02" "${rel}:1" \
         "Bash script lacks strict mode (set -euo pipefail or set -uo pipefail)" \
         "add 'set -euo pipefail' (or 'set -uo pipefail' for diagnostic aggregators) near the top of '$rel'"
@@ -238,7 +244,7 @@ check_file() {
     if [[ ! "$line_text" =~ shellcheck[[:space:]]+disable=[^[:space:]#]+[[:space:]]+(--|#)[[:space:]]*[^[:space:]] ]]; then
       fail_diag "CB-SUP-01" "${rel}:${lineno}" \
         "Unjustified shellcheck suppression" \
-        "fix the warning or add an inline reason ('# shellcheck disable=SCXXXX -- reason') on ${rel}:${lineno}"
+        "fix the warning or add an inline reason ('# shellcheck disable=SCXXXX # reason') on ${rel}:${lineno}"
     fi
   done < <(grep -nE '^[[:space:]]*#[[:space:]]*shellcheck[[:space:]]+disable=' "$abs" || true)
 

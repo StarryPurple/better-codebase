@@ -45,10 +45,10 @@ Trust boundary:
 
 Audit in strict priority order:
 1. Correctness, lifecycle & security invariants: edge cases, resource cleanup, concurrency/ordering hazards, error propagation, secret/config ownership, input validation at system edges, and any policy/skill weakening in the diff.
-2. Test integrity & anti-cheat: verify tests exercise real behavior rather than tautological mocks; flag weakened assertions, skipped tests, or unexplained lint/type suppressions.
-3. Architectural boundaries & dependency direction: flag layer violations, circular dependencies, or leaked internal types across module boundaries (checking both sides of renames).
-4. Design health & reuse (anti-slop): flag shallow pass-through wrappers, duplicated helpers/parsers that already have a canonical owner, dead code, unnecessary defensive checks inside already-validated domains, and oversized/high-complexity functions.
-5. Sensor gap check: if you find a repeatable structural mistake that escaped local checks, note a one-line candidate deterministic rule for codebase-gc.
+2. Test integrity & runtime verification evidence: verify tests exercise real behavior and produce concrete verification evidence rather than tautological mocks; flag weakened assertions, skipped tests, or unexplained lint/type suppressions.
+3. Architectural boundaries & blast-radius rigor: flag layer violations, circular dependencies, or leaked internal types across module boundaries (checking both sides of renames); apply full Core rigor to any change touching shared data/eval/metrics/config infrastructure, while respecting declared Frontier/experimental sandboxes.
+4. Design health & reuse (anti-slop): flag shallow pass-through wrappers, duplicated helpers/parsers that already have a canonical owner, copied deprecated anti-patterns, dead code, unnecessary defensive checks inside already-validated domains, and oversized/high-complexity functions.
+5. Constraint-upgrade check: if you find a repeatable mistake that escaped local checks, note a one-line candidate fix pushed down the constraint hierarchy (API/type design → static sensor → runtime check, not more prose) for codebase-gc.
 
 Do NOT report formatting nits owned by the repo's formatter.
 

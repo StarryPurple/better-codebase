@@ -12,12 +12,10 @@ Read [references/invariant-matrix.md](references/invariant-matrix.md) for behavi
 ## Inputs required
 
 1. Target repository root.
-2. Approved refactor plan from `codebase-init`:
-   - `.agents/notes/proposed/architecture/YYYY-MM-DD-codebase-refactor.md` when `better-docs` (`feature_notes=true`) is present; or
-   - `.agents/scratch/codebase-refactor.md` (or explicit user-supplied plan path) in standalone repos.
+2. Approved refactor plan from `codebase-init` (default `.agents/scratch/codebase-refactor.md`, or an explicit user-supplied plan path).
 3. Explicit user approval to begin migration (plus explicit approval of any `submodule_owned` entries).
 
-If no plan exists, route back to `codebase-init` first. If `better-docs` is absent and was not already suggested during this session, emit at most one concise, non-blocking suggestion to consider `better-docs`, then continue standalone.
+If no plan exists, route back to `codebase-init` first.
 
 ## Pre-flight checks (abort on failure)
 
@@ -46,7 +44,7 @@ Follow [references/invariant-matrix.md](references/invariant-matrix.md):
 
 ### Phase 2 — Wire native harness, exclusions, and hooks
 
-- Write approved `.editorconfig`, `.gitattributes`, `.gitignore`, native formatter/linter/typechecker/hook configs (respecting sequential format-before-check ordering), and exclusion lists (`vendor/`, generated files, unowned submodules).
+- Write approved `.editorconfig`, `.gitattributes` (excluding immutable archive/evidence directories), `.gitignore` (preserving existing ignore rules and negations such as `!.env*.example`, verified via `git check-ignore`), native formatter/linter/typechecker/hook configs (respecting sequential format-before-check ordering), and exclusion lists (`vendor/`, generated files, immutable archives, unowned submodules). Preserve any existing non-code contracts intact.
 - Wire new lints and structural sensors initially in **baseline / ratchet** or advisory mode so legacy violations do not block formatting or early Mikado leaves.
 - Verify build and frozen characterization tests pass, then commit.
 
@@ -76,13 +74,11 @@ Follow [references/mikado-protocol.md](references/mikado-protocol.md):
 
 1. Remove temporary migration seams/facades once all callers use the target boundary.
 2. Tighten ratchets and flip approved boundary/structural sensors from advisory to hard-fail in local hooks and CI.
-3. Update root `AGENTS.md` (preserving any `better-docs` sections), `docs/architecture.md`, and affected subtree `**/AGENTS.md` files to match the shipped `HEAD` structure.
+3. Update root `AGENTS.md` (via idempotent scoped update preserving unrelated host sections verbatim), `docs/architecture.md`, and affected subtree `**/AGENTS.md` files to match the shipped `HEAD` structure.
 4. **Consumer skill sync**: scan repo-local `.agents/skills/*` (and any other in-scope instruction files identified during init) for broken paths, renamed commands, or user-approved superseded conventions; update only affected references in the same cutover commit without altering unrelated workflows.
-5. Run the full native verification suite (format `--check`, lint, typecheck, boundary/AST sensors, secret scan, full test suite + frozen characterization tests) and confirm exit code `0`.
+5. Run the full native verification suite (format `--check`, lint, typecheck, boundary/AST sensors, secret scan, full test suite + frozen characterization tests) plus the host repo's documented verification entrypoint (or report uncovered checks if none exists) and confirm exit code `0`.
 6. Run a fresh-context `codebase-review` pass over the architectural boundaries and invariants.
-7. Finalize the refactor plan with a compact receipt (starting SHA, formatting SHA recorded in `.git-blame-ignore-revs`, remaining ratchet baseline if any, checks run):
-   - If `better-docs` (`feature_notes=true`) is present: rewrite the plan to `implemented/` grammar (`Status: implemented`, `## Problem`, `## Decision`, `## Alternatives considered`, `## Consequences`, removing proposal-era headings) and move it to `.agents/notes/implemented/architecture/` (or archive and seal if `feature_archive_seal=true` and history-only).
-   - If standalone: delete `.agents/scratch/codebase-refactor.md` and record the receipt in the final commit message.
+7. Finalize the refactor plan with a compact receipt (starting SHA, formatting SHA recorded in `.git-blame-ignore-revs`, remaining ratchet baseline if any, checks run): delete ephemeral `.agents/scratch/codebase-refactor.md` and record the receipt in the final commit message (or update a user-chosen tracked plan per the host repo's own `AGENTS.md` rules).
 
 ## Recursive submodule completion order
 

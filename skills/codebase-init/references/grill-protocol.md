@@ -15,7 +15,7 @@ Use this protocol during `codebase-init` to lock down project languages, native 
 ### Round 1 — Languages, runtime, and placement (always first)
 - **Declared language set**: confirm all target languages (for brownfield, verify detected languages and ask whether any legacy language is being retired or a new one added).
 - **Toolchain pinning & task runner**: confirm the native version manager/manifest (`mise.toml`, `pyproject.toml`, `package.json`, `rust-toolchain.toml`, etc.) and preferred single-command entrypoint (`justfile`, `Makefile`, `package.json` scripts, `cargo xtask`, or Bash `scripts/` fallback).
-- **Git hook runner & ordering**: preserve an existing healthy hook runner if present, or confirm `lefthook`, `prek` (`.pre-commit-config.yaml`), native hooks, or CI-only. Confirm sequential format-before-check ordering and whether `./scripts/check-docs.sh` (if present) belongs in pre-commit, pre-push, or CI based on runtime and scope.
+- **Git hook runner & ordering**: preserve an existing healthy hook runner if present, or confirm `lefthook`, `prek` (`.pre-commit-config.yaml`), native hooks, or CI-only. Confirm sequential format-before-check ordering and keep any existing host verification hooks in their appropriate stage.
 
 ### Round 2 — Quality depth, architecture, and existing skill conventions
 - **Layer 1 & 2 (Format + Lint/Type)**: propose modern ecosystem-native defaults verified via [ecosystem-lookup.md](ecosystem-lookup.md) and [selection-rubric.md](selection-rubric.md); confirm strictness (standard vs. strict typecheck + complexity ceilings).
@@ -24,9 +24,8 @@ Use this protocol during `codebase-init` to lock down project languages, native 
 - **Cross-cutting restrictions**: confirm secret scanning (`gitleaks` or equivalent), suppression-reason enforcement, and generated/vendored exclusion paths.
 
 ### Round 3 — Topology and brownfield handoff (conditional)
-- **Submodules** (only if `.gitmodules` exists): classify every gitlink as `owned`, `shared`, or `external` (default-closed). If `docs-check.conf` already declares `submodule_*` entries, verify that code ownership matches doc ownership before reusing them.
-- **Brownfield test oracle & thoroughness** (brownfield only): confirm existing build/test commands, whether atomic Big-Bang formatting + `.git-blame-ignore-revs` is acceptable for active branches, and which public surfaces (CLIs, APIs, file schemas, library exports) have real compatibility obligations requiring invariant pinning during `codebase-refactor`.
-- **`better-docs` status** (only if absent): surface one non-blocking suggestion once; do not re-ask if declined.
+- **Submodules** (only if `.gitmodules` exists): classify every gitlink as `owned`, `shared`, or `external` (default-closed).
+- **Brownfield adoption tier & test oracle** (brownfield only): confirm Minimal Adoption vs. Incremental Hardening vs. Full Refactor, existing build/test commands, whether atomic Big-Bang formatting + `.git-blame-ignore-revs` is acceptable for active branches, and which public surfaces (CLIs, APIs, file schemas, library exports) have real compatibility obligations requiring invariant pinning during `codebase-refactor`.
 
 ## Exit criterion
 
